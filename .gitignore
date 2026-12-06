@@ -1,0 +1,28 @@
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build results
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+
+# Visual Studio temporary files
+*.cache
+*.tmp_proj
+
+# User-specific files
+*.rsuser
+*.sln.ide
+
+# NuGet
+*.nupkg
+**/packages/*
+
+# Operating system
+.DS_Store
+Thumbs.db
