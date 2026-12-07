@@ -53,6 +53,14 @@ var app = builder.Build();
 // Create roles if they do not exist
 await IdentitySeeder.SeedRolesAsync(app.Services);
 
+// Create initial Admin account if configured
+await AdminSeeder.SeedAdminAsync(
+    app.Services,
+    app.Configuration
+);
+
+await StallSeeder.SeedStallsAsync(app.Services);
+
 // HTTP request pipeline
 if (!app.Environment.IsDevelopment())
 {
@@ -66,6 +74,35 @@ app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthentication();
+
+// Force users with temporary passwords to change them first.
+app.Use(async (context, next) =>
+{
+    if (context.User.Identity?.IsAuthenticated == true)
+    {
+        var userManager = context.RequestServices
+            .GetRequiredService<UserManager<ApplicationUser>>();
+
+        var user = await userManager.GetUserAsync(context.User);
+
+        var path = context.Request.Path;
+
+        bool isAllowedPath =
+            path.StartsWithSegments("/Account/ChangePassword") ||
+            path.StartsWithSegments("/Account/Logout");
+
+        if (user != null &&
+            user.MustChangePassword &&
+            !isAllowedPath)
+        {
+            context.Response.Redirect("/Account/ChangePassword");
+            return;
+        }
+    }
+
+    await next();
+});
+
 app.UseAuthorization();
 
 app.MapControllerRoute(

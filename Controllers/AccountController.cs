@@ -1,4 +1,5 @@
-﻿using IskoRent.Constants;
+﻿
+using IskoRent.Constants;
 using IskoRent.Models;
 using IskoRent.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -20,7 +21,6 @@ namespace IskoRent.Controllers
             _signInManager = signInManager;
         }
 
-        // GET: /Account/Register
         [HttpGet]
         [AllowAnonymous]
         public IActionResult Register()
@@ -28,16 +28,13 @@ namespace IskoRent.Controllers
             return View();
         }
 
-        // POST: /Account/Register
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
             if (!ModelState.IsValid)
-            {
                 return View(model);
-            }
 
             var user = new ApplicationUser
             {
@@ -64,12 +61,10 @@ namespace IskoRent.Controllers
                     await _userManager.DeleteAsync(user);
 
                     foreach (var error in roleResult.Errors)
-                    {
                         ModelState.AddModelError(
                             string.Empty,
                             error.Description
                         );
-                    }
 
                     return View(model);
                 }
@@ -83,35 +78,22 @@ namespace IskoRent.Controllers
             }
 
             foreach (var error in result.Errors)
-            {
                 ModelState.AddModelError(
                     string.Empty,
                     error.Description
                 );
-            }
 
             return View(model);
         }
 
-        // GET: /Account/AccessDenied
-        [HttpGet]
-        [AllowAnonymous]
-        public IActionResult AccessDenied()
-        {
-            return View();
-        }
-
-        // GET: /Account/Login
         [HttpGet]
         [AllowAnonymous]
         public IActionResult Login(string? returnUrl = null)
         {
             ViewData["ReturnUrl"] = returnUrl;
-
             return View();
         }
 
-        // POST: /Account/Login
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
@@ -122,12 +104,24 @@ namespace IskoRent.Controllers
             ViewData["ReturnUrl"] = returnUrl;
 
             if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _userManager.FindByEmailAsync(
+                model.Email.Trim()
+            );
+
+            if (user == null || !user.IsActive)
             {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Invalid email address or password."
+                );
+
                 return View(model);
             }
 
             var result = await _signInManager.PasswordSignInAsync(
-                model.Email.Trim(),
+                user.UserName!,
                 model.Password,
                 model.RememberMe,
                 lockoutOnFailure: false
@@ -135,6 +129,13 @@ namespace IskoRent.Controllers
 
             if (result.Succeeded)
             {
+                if (user.MustChangePassword)
+                {
+                    return RedirectToAction(
+                        nameof(ChangePassword)
+                    );
+                }
+
                 if (!string.IsNullOrEmpty(returnUrl)
                     && Url.IsLocalUrl(returnUrl))
                 {
@@ -152,7 +153,74 @@ namespace IskoRent.Controllers
             return View(model);
         }
 
-        // POST: /Account/Logout
+        // GET: Change Password
+        [HttpGet]
+        [Authorize]
+        public IActionResult ChangePassword()
+        {
+            return View();
+        }
+
+        // POST: Change Password
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(
+            ChangePasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null)
+                return Challenge();
+
+            var result = await _userManager.ChangePasswordAsync(
+                user,
+                model.CurrentPassword,
+                model.NewPassword
+            );
+
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError(
+                        string.Empty,
+                        error.Description
+                    );
+
+                return View(model);
+            }
+
+            user.MustChangePassword = false;
+
+            var updateResult = await _userManager.UpdateAsync(user);
+
+            if (!updateResult.Succeeded)
+            {
+                foreach (var error in updateResult.Errors)
+                    ModelState.AddModelError(
+                        string.Empty,
+                        error.Description
+                    );
+
+                return View(model);
+            }
+
+            TempData["SuccessMessage"] =
+                "Your password has been changed successfully.";
+
+            return RedirectToAction("Index", "Home");
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult AccessDenied()
+        {
+            return View();
+        }
+
         [HttpPost]
         [Authorize]
         [ValidateAntiForgeryToken]

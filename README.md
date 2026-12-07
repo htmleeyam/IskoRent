@@ -1,2 +1,246 @@
 # IskoRent
-PUP Lagoon Equipment Rental and Inventory Management System
+### PUP Lagoon Equipment Rental and Inventory Management System
+
+IskoRent is a web-based equipment rental and inventory management system designed for the Polytechnic University of the Philippines (PUP) Manila Lagoon. It aims to organize the process of browsing, requesting, managing, releasing, and returning rentable equipment.
+
+The system is being developed as an academic project using ASP.NET Core MVC and Microsoft SQL Server.
+
+## Project Overview
+
+The system is intended to support students, stall personnel, and administrators in managing equipment rental activities within the PUP Manila Lagoon.
+
+## Current Implemented Features
+
+### Authentication and Account Management
+- Student registration and login.
+- User logout.
+- ASP.NET Core Identity authentication.
+- Role-based authorization.
+- Admin account initialization through configuration and User Secrets.
+- Admin-created Stall Personnel accounts.
+- Temporary password generation for newly created personnel accounts.
+- Forced password change upon first login using a temporary password.
+- Account activation checks during login.
+
+### User Roles
+
+| Role | Current Access |
+|---|---|
+| Student | Register, log in, and access student-authorized pages. |
+| Stall Personnel | Log in using an account created by an Admin. |
+| Administrator | Manage user accounts and Lagoon stalls. |
+
+### Administrator Features
+- View and search user accounts.
+- Create Stall Personnel accounts.
+- Assign personnel to a stall.
+- Generate temporary passwords.
+- Manage Lagoon stalls.
+- Create, edit, activate, and deactivate stalls.
+
+### Website Interface
+- Public homepage.
+- Shared navigation layout.
+- Admin-only navigation links for User Management and Stall Management.
+- Responsive Bootstrap-based layout.
+- PUP-inspired maroon and gold color palette.
+
+### Database Initialization
+- Entity Framework Core Code-First approach.
+- Database schema managed through EF Core migrations.
+- Automatic creation of predefined Identity roles.
+- Automatic initialization of sample Lagoon stalls.
+- Optional initial Admin account creation through configuration.
+
+## Technologies Used
+
+- C#
+- ASP.NET Core MVC (.NET 10)
+- ASP.NET Core Identity
+- Entity Framework Core 10
+- Microsoft SQL Server
+- SQL Server LocalDB
+- Bootstrap
+- HTML
+- CSS
+- JavaScript
+- Git and GitHub
+
+## Requirements
+
+Before running the project, install:
+
+1. Visual Studio 2022 or a compatible .NET development environment.
+2. .NET 10 SDK.
+3. SQL Server LocalDB.
+4. Entity Framework Core CLI tools.
+5. Git.
+
+## Installation and Setup
+
+### 1. Clone the Repository
+
+```powershell
+git clone https://github.com/htmleeyam/IskoRent.git
+cd IskoRent
+```
+
+### 2. Restore Dependencies
+
+Run this command from the directory containing `IskoRent.csproj`:
+
+```powershell
+dotnet restore
+```
+
+### 3. Configure the Initial Admin Account
+
+IskoRent uses .NET User Secrets to store the credentials for its initial Admin account.
+
+The project already contains a `UserSecretsId`, so there is no need to initialize User Secrets again.
+
+Configure your own local Admin credentials:
+
+```powershell
+dotnet user-secrets set "AdminBootstrap:Email" "admin@iskorent.local"
+
+dotnet user-secrets set "AdminBootstrap:FullName" "IskoRent Administrator"
+
+dotnet user-secrets set "AdminBootstrap:Password" "YourOwnStrongPassword123"
+```
+
+Use a strong password that satisfies the application's Identity password requirements.
+
+**Important:** User Secrets are stored locally and are not shared through GitHub. Each developer must configure their own Admin credentials.
+
+### 4. Configure the Database
+
+The default connection string in `appsettings.json` uses SQL Server LocalDB:
+
+```text
+(localdb)\MSSQLLocalDB
+```
+
+The database name is:
+
+```text
+IskoRentDb
+```
+
+Each developer will have an independent local database. Records created on one developer's computer are not automatically transferred to other developers.
+
+If you use a different SQL Server instance, update the `DefaultConnection` connection string accordingly.
+
+### 5. Install EF Core CLI Tools
+
+If the Entity Framework Core CLI is not yet installed:
+
+```powershell
+dotnet tool install --global dotnet-ef --version 10.0.0
+```
+
+If it is already installed, verify its version:
+
+```powershell
+dotnet ef --version
+```
+
+### 6. Apply Database Migrations
+
+Create the local database and apply the existing migrations:
+
+```powershell
+dotnet ef database update
+```
+
+### 7. Run the Application
+
+```powershell
+dotnet run
+```
+
+Open the HTTPS or HTTP address displayed in the terminal.
+
+The application initializes the configured Identity roles, initial Admin account, and sample Lagoon stalls during startup.
+
+## Database Information
+
+The application uses Entity Framework Core Code-First with Microsoft SQL Server.
+
+### Identity Tables
+
+ASP.NET Core Identity manages user authentication and role information through its Identity tables, including:
+
+- AspNetUsers
+- AspNetRoles
+- AspNetUserRoles
+- Other ASP.NET Core Identity tables
+
+### Business Tables
+
+The database also includes the following IskoRent entities:
+
+- Stalls
+- EquipmentCategories
+- Equipment
+- RentalTransactions
+- RentalDetails
+- RentalStatusHistory
+
+The database schema and relationships are maintained through EF Core migrations.
+
+## Current Development Status
+
+### Implemented
+- Database and Identity configuration.
+- Database migrations.
+- Role initialization.
+- Initial Admin account seeding.
+- Sample stall initialization.
+- Student registration and login.
+- Admin User Management.
+- Admin Stall Management.
+- Temporary personnel passwords and forced password changes.
+- Homepage and shared navigation layout.
+- Admin-only navigation links.
+
+### Pending Development
+- Equipment Management.
+- Student equipment browsing and rental requests.
+- Rental request approval and rejection.
+- Equipment release and return processing.
+- Additional testing and interface improvements.
+
+Features listed as pending are not yet considered completed functionality.
+
+## Git Workflow
+
+The project uses Git branches to organize development.
+
+- `main` – stable project version.
+- `develop` – integration branch.
+- Feature branches – individual development tasks.
+
+Current feature branch:
+
+```text
+feature/authentication
+```
+
+Contributors should coordinate before merging changes into the integration branch.
+
+## Security Notes
+
+- Never commit passwords, User Secrets, or other sensitive credentials.
+- Do not upload personal database files to the repository.
+- Each developer should configure their own local Admin credentials.
+- Use the provided EF Core migrations to create or update the local database.
+- Role-based authorization must remain enabled for protected pages.
+
+## Project Repository
+
+[IskoRent – GitHub](https://github.com/htmleeyam/IskoRent)
+
+---
+
+*IskoRent is an academic project developed for educational purposes. It is not an official PUP information system.*

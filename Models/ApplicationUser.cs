@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿
+using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
 
 namespace IskoRent.Models
@@ -12,14 +13,14 @@ namespace IskoRent.Models
         [StringLength(30)]
         public string? StudentNumber { get; set; }
 
-        // Foreign key
         public int? StallId { get; set; }
 
         public bool IsActive { get; set; } = true;
 
+        public bool MustChangePassword { get; set; } = false;
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        // Navigation property
         public Stall? Stall { get; set; }
     }
 }
