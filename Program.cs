@@ -1,4 +1,4 @@
-
+using IskoRent.Constants;
 using IskoRent.Data;
 using IskoRent.Models;
 using Microsoft.AspNetCore.Identity;
@@ -6,12 +6,12 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Configure database connection
+// Database connection
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// 2. Configure ASP.NET Core Identity
+// Identity configuration
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.Password.RequireDigit = true;
@@ -23,12 +23,37 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
 
-// 3. Add MVC services
+// Configure authentication paths
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+});
+
+// Role-based authorization policies
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(AppPolicies.StudentOnly, policy =>
+        policy.RequireAuthenticatedUser()
+              .RequireRole(AppRoles.Student));
+
+    options.AddPolicy(AppPolicies.StallPersonnelOnly, policy =>
+        policy.RequireAuthenticatedUser()
+              .RequireRole(AppRoles.StallPersonnel));
+
+    options.AddPolicy(AppPolicies.AdminOnly, policy =>
+        policy.RequireAuthenticatedUser()
+              .RequireRole(AppRoles.Admin));
+});
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// 4. Configure HTTP request pipeline
+// Create roles if they do not exist
+await IdentitySeeder.SeedRolesAsync(app.Services);
+
+// HTTP request pipeline
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -40,7 +65,6 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-// Authentication must come before Authorization
 app.UseAuthentication();
 app.UseAuthorization();
 
