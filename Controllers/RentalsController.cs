@@ -245,6 +245,41 @@ namespace IskoRent.Controllers
             return RedirectToAction(nameof(Confirmation), new { id = rental.RentalId });
         }
 
+        // GET: /Rentals/History - student's previous and ongoing transactions.
+        [HttpGet]
+        public async Task<IActionResult> History()
+        {
+            var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId)) return Challenge();
+
+            var rentals = await _context.RentalTransactions
+                .AsNoTracking()
+                .Where(r => r.BorrowerId == userId)
+                .Include(r => r.Stall)
+                .Include(r => r.RentalDetails).ThenInclude(d => d.Equipment)
+                .OrderByDescending(r => r.RequestDate)
+                .ToListAsync();
+
+            var model = new StudentRentalHistoryViewModel
+            {
+                Rentals = rentals.Select(r => new StudentRentalHistoryItemViewModel
+                {
+                    RentalId = r.RentalId,
+                    EquipmentName = string.Join(", ", r.RentalDetails.Select(d => d.Equipment.EquipmentName)),
+                    StallName = r.Stall.StallName,
+                    Quantity = r.RentalDetails.Sum(d => d.Quantity),
+                    Status = r.Status,
+                    RequestDate = r.RequestDate,
+                    ExpectedReturnDate = r.ExpectedReturnDate,
+                    ReleasedAt = r.ReleasedAt,
+                    ReturnedAt = r.ReturnedAt,
+                    RejectionReason = r.RejectionReason
+                }).ToList()
+            };
+
+            return View(model);
+        }
+
         // GET: /Rentals/Confirmation/1
         [HttpGet]
         public async Task<IActionResult> Confirmation(int id)
