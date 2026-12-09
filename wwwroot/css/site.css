@@ -1,31 +1,469 @@
-html {
-  font-size: 14px;
+
+/* =========================================
+   IskoRent - Global Stylesheet
+   PUP Brand Colors
+========================================= */
+
+:root {
+    --iskorent-maroon: #800000;
+    --iskorent-gold: #FFDF00;
+    --iskorent-white: #FFFFFF;
+    --iskorent-background: #F8F8F8;
+    --iskorent-light-maroon: #F8EEEE;
+    --iskorent-text: #292929;
+    --iskorent-muted: #6B7280;
+    --iskorent-border: #E5E5E5;
 }
 
-@media (min-width: 768px) {
-  html {
+/* Global Layout */
+
+html {
+    min-height: 100%;
     font-size: 16px;
-  }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+body.iskorent-body {
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--iskorent-white);
+    color: var(--iskorent-text);
+    font-family: Arial, Helvetica, sans-serif;
 }
 
-html {
-  position: relative;
-  min-height: 100%;
+.iskorent-main {
+    flex: 1 0 auto;
+    width: 100%;
 }
 
-body {
-  margin-bottom: 60px;
+a {
+    text-decoration: none;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* Navigation Bar */
+
+.iskorent-navbar {
+    background-color: var(--iskorent-maroon);
+    border-bottom: 4px solid var(--iskorent-gold);
+    padding: 14px 0;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+    .iskorent-navbar .navbar-brand {
+        font-size: 1.5rem;
+        letter-spacing: -0.5px;
+        color: var(--iskorent-white);
+    }
+
+        .iskorent-navbar .navbar-brand:hover {
+            color: var(--iskorent-gold);
+        }
+
+    .iskorent-navbar .nav-link {
+        color: rgba(255, 255, 255, 0.9);
+        font-weight: 500;
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+        .iskorent-navbar .nav-link:hover {
+            color: var(--iskorent-gold);
+        }
+
+    .iskorent-navbar .navbar-toggler {
+        border-color: rgba(255, 255, 255, 0.5);
+    }
+
+        .iskorent-navbar .navbar-toggler:focus {
+            box-shadow: 0 0 0 0.2rem rgba(255, 223, 0, 0.3);
+        }
+
+/* Unified Button Theme */
+
+.btn-primary,
+.btn-iskorent-primary {
+    background-color: var(--iskorent-maroon);
+    border: 1px solid var(--iskorent-maroon);
+    color: var(--iskorent-white);
+}
+
+    .btn-primary:hover,
+    .btn-primary:focus,
+    .btn-iskorent-primary:hover,
+    .btn-iskorent-primary:focus {
+        background-color: #600000;
+        border-color: #600000;
+        color: var(--iskorent-white);
+    }
+
+    .btn-primary:active,
+    .btn-iskorent-primary:active {
+        background-color: #500000;
+        border-color: #500000;
+        color: var(--iskorent-white);
+    }
+
+    .btn-primary:disabled,
+    .btn-iskorent-primary:disabled {
+        background-color: #800000;
+        border-color: #800000;
+        color: #FFFFFF;
+        opacity: 0.65;
+    }
+
+.btn-iskorent-primary {
+    padding: 12px 25px;
+    font-weight: 600;
+    border-radius: 6px;
+}
+
+.btn-iskorent-outline {
+    background-color: transparent;
+    color: var(--iskorent-maroon);
+    border: 1px solid var(--iskorent-maroon);
+    padding: 12px 25px;
+    font-weight: 600;
+    border-radius: 6px;
+}
+
+    .btn-iskorent-outline:hover,
+    .btn-iskorent-outline:focus {
+        background-color: var(--iskorent-maroon);
+        color: var(--iskorent-white);
+    }
+
+/* Register and other gold button classes now use maroon */
+
+.btn-iskorent-gold,
+.iskorent-navbar .btn-iskorent-gold {
+    background-color: var(--iskorent-maroon);
+    color: var(--iskorent-white);
+    border: 1px solid var(--iskorent-maroon);
+    padding: 9px 18px;
+    font-weight: 600;
+    border-radius: 6px;
+}
+
+    .btn-iskorent-gold:hover,
+    .iskorent-navbar .btn-iskorent-gold:hover {
+        background-color: #600000;
+        border-color: #600000;
+        color: var(--iskorent-white);
+    }
+
+/* Bootstrap outline-dark buttons */
+
+.btn-outline-dark {
+    color: var(--iskorent-maroon);
+    border-color: var(--iskorent-maroon);
+}
+
+    .btn-outline-dark:hover {
+        background-color: var(--iskorent-maroon);
+        border-color: var(--iskorent-maroon);
+        color: var(--iskorent-white);
+    }
+
+/* Hero Section */
+
+.iskorent-hero {
+    background: linear-gradient( 115deg, #FFF9E5 0%, #FFFFFF 65% );
+    padding: 90px 0;
+}
+
+.hero-label {
+    display: inline-block;
+    color: var(--iskorent-maroon);
+    background-color: rgba(255, 223, 0, 0.35);
+    padding: 9px 15px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.hero-title {
+    color: var(--iskorent-text);
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -1.5px;
+}
+
+    .hero-title span {
+        color: var(--iskorent-maroon);
+        display: block;
+    }
+
+.hero-description {
+    max-width: 620px;
+    color: var(--iskorent-muted);
+    font-size: 1.1rem;
+    line-height: 1.8;
+}
+
+.hero-welcome {
+    display: inline-block;
+    background-color: var(--iskorent-light-maroon);
+    color: var(--iskorent-maroon);
+    padding: 12px 18px;
+    border-left: 4px solid var(--iskorent-maroon);
+    border-radius: 4px;
+    font-weight: 600;
+}
+
+/* Hero Illustration Card */
+
+.hero-card {
+    position: relative;
+    min-height: 320px;
+    background-color: var(--iskorent-white);
+    border: 1px solid var(--iskorent-border);
+    border-top: 6px solid var(--iskorent-maroon);
+    border-radius: 12px;
+    padding: 45px 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.06);
+}
+
+.hero-icon {
+    width: 125px;
+    height: 125px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--iskorent-light-maroon);
+    color: var(--iskorent-maroon);
+    border-radius: 50%;
+    margin-bottom: 25px;
+}
+
+.hero-card h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--iskorent-maroon);
+    margin-bottom: 10px;
+}
+
+.hero-card p {
+    color: var(--iskorent-muted);
+    max-width: 300px;
+    line-height: 1.6;
+    margin-bottom: 0;
+}
+
+.hero-card-accent {
+    position: absolute;
+    bottom: 0;
+    left: 20%;
+    width: 60%;
+    height: 5px;
+    background-color: var(--iskorent-gold);
+    border-radius: 5px;
+}
+
+/* General Sections */
+
+.iskorent-section {
+    padding: 85px 0;
+    background-color: var(--iskorent-white);
+}
+
+.section-heading {
+    margin-bottom: 45px;
+}
+
+.section-label {
+    color: var(--iskorent-maroon);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.section-heading h2 {
+    color: var(--iskorent-text);
+    font-size: 2rem;
+    font-weight: 750;
+    margin-top: 12px;
+    margin-bottom: 12px;
+}
+
+.section-heading p {
+    color: var(--iskorent-muted);
+    line-height: 1.7;
+    margin-bottom: 0;
+}
+
+/* Feature Cards */
+
+.feature-card {
+    height: 100%;
+    background-color: var(--iskorent-white);
+    border: 1px solid var(--iskorent-border);
+    border-radius: 10px;
+    padding: 30px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .feature-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.07);
+    }
+
+.feature-icon {
+    width: 55px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--iskorent-maroon);
+    background-color: #FFF5CC;
+    border-radius: 10px;
+    margin-bottom: 22px;
+}
+
+.feature-card h5 {
+    color: var(--iskorent-maroon);
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.feature-card p {
+    color: var(--iskorent-muted);
+    line-height: 1.7;
+    margin-bottom: 0;
+}
+
+/* How It Works */
+
+.how-it-works-section {
+    padding: 85px 0;
+    background-color: var(--iskorent-background);
+}
+
+.process-card {
+    height: 100%;
+    background-color: var(--iskorent-white);
+    border: 1px solid var(--iskorent-border);
+    border-radius: 10px;
+    padding: 30px;
+}
+
+.process-number {
+    display: inline-block;
+    color: var(--iskorent-maroon);
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin-bottom: 20px;
+}
+
+.process-card h5 {
+    color: var(--iskorent-text);
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.process-card p {
+    color: var(--iskorent-muted);
+    line-height: 1.7;
+    margin-bottom: 0;
+}
+
+/* Call to Action */
+
+.iskorent-cta {
+    padding: 75px 0;
+    background-color: var(--iskorent-maroon);
+    border-top: 5px solid var(--iskorent-gold);
+}
+
+    .iskorent-cta h2 {
+        color: var(--iskorent-white);
+        font-size: 2rem;
+        font-weight: 750;
+        margin-bottom: 15px;
+    }
+
+    .iskorent-cta p {
+        color: rgba(255, 255, 255, 0.85);
+        max-width: 650px;
+        margin: 0 auto;
+        line-height: 1.7;
+    }
+
+/* Footer */
+
+.iskorent-footer {
+    flex-shrink: 0;
+    width: 100%;
+    background-color: var(--iskorent-white);
+    border-top: 1px solid var(--iskorent-border);
+    color: var(--iskorent-muted);
+    font-size: 0.85rem;
+}
+
+    .iskorent-footer .fw-bold {
+        color: var(--iskorent-maroon);
+    }
+
+.footer-divider {
+    padding: 0 6px;
+    color: #B5B5B5;
+}
+
+/* Responsive Adjustments */
+
+@media (max-width: 991.98px) {
+    .iskorent-hero {
+        padding: 65px 0;
+    }
+
+    .hero-card {
+        min-height: 270px;
+    }
+
+    .iskorent-section,
+    .how-it-works-section {
+        padding: 65px 0;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .iskorent-navbar {
+        padding: 11px 0;
+    }
+
+    .iskorent-hero {
+        padding: 55px 0;
+    }
+
+    .hero-title {
+        font-size: 2.5rem;
+    }
+
+    .hero-description {
+        font-size: 1rem;
+    }
+
+    .hero-card {
+        min-height: 250px;
+        padding: 30px 20px;
+    }
+
+    .section-heading h2 {
+        font-size: 1.7rem;
+    }
+
+    .iskorent-section,
+    .how-it-works-section {
+        padding: 55px 0;
+    }
+
+    .iskorent-cta {
+        padding: 55px 20px;
+    }
 }
