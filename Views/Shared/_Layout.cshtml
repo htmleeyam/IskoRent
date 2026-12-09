@@ -1,4 +1,6 @@
-﻿
+
+@using IskoRent.Constants
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -62,7 +64,7 @@
                         </li>
 
                         @if (User.Identity?.IsAuthenticated == true &&
-                             User.IsInRole("Admin"))
+                             User.IsInRole(AppRoles.Admin))
                         {
                             <li class="nav-item">
                                 <a class="nav-link"
@@ -77,6 +79,30 @@
                                    asp-controller="Admin"
                                    asp-action="Stalls">
                                     Stall Management
+                                </a>
+                            </li>
+                        }
+
+                        @if (User.Identity?.IsAuthenticated == true &&
+                             (User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.StallPersonnel)))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Equipment"
+                                   asp-action="Index">
+                                    Equipment Management
+                                </a>
+                            </li>
+                        }
+
+                        @if (User.Identity?.IsAuthenticated == true &&
+                             User.IsInRole(AppRoles.Student))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Rentals"
+                                   asp-action="Index">
+                                    Equipment Catalog
                                 </a>
                             </li>
                         }

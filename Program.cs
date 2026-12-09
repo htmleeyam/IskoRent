@@ -61,6 +61,8 @@ await AdminSeeder.SeedAdminAsync(
 
 await StallSeeder.SeedStallsAsync(app.Services);
 
+await EquipmentCategorySeeder.SeedCategoriesAsync(app.Services);
+
 // HTTP request pipeline
 if (!app.Environment.IsDevelopment())
 {
