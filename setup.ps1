@@ -137,8 +137,18 @@ try {
     $savedSecrets = $null
 
     Write-Host 'Applying database migrations...'
-    # Set Development explicitly so EF uses the same User Secrets as the app.
-    Invoke-DotNet -Arguments @('tool', 'run', 'dotnet-ef', 'database', 'update', '--project', 'IskoRent.csproj', '--', '--environment', 'Development')
+    # Use the manifest-pinned EF tool directly. Set the environment on the
+    # child process instead of forwarding app arguments through tool run.
+    $previousDotNetEnvironment = $env:DOTNET_ENVIRONMENT
+    $previousAspNetCoreEnvironment = $env:ASPNETCORE_ENVIRONMENT
+    try {
+        $env:DOTNET_ENVIRONMENT = 'Development'
+        $env:ASPNETCORE_ENVIRONMENT = 'Development'
+        Invoke-DotNet -Arguments @('ef', 'database', 'update', '--project', 'IskoRent.csproj')
+    } finally {
+        $env:DOTNET_ENVIRONMENT = $previousDotNetEnvironment
+        $env:ASPNETCORE_ENVIRONMENT = $previousAspNetCoreEnvironment
+    }
 
     Write-Host 'Preparing HTTPS (Windows may ask you to trust the development certificate)...'
     Invoke-DotNet -Arguments @('dev-certs', 'https', '--trust')
