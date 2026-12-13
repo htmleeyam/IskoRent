@@ -5,6 +5,66 @@ IskoRent is a web-based equipment rental and inventory management system designe
 
 The system is being developed as an academic project using ASP.NET Core MVC and Microsoft SQL Server.
 
+## Setup for Grading (Windows)
+
+### 1. Install the Prerequisites Once
+
+- Install an up-to-date [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), including .NET and ASP.NET Core runtimes **10.0.16 or later in the 10.0 series**.
+- Install [SQL Server Express LocalDB](https://www.microsoft.com/en-us/download/details.aspx?id=108836): run the Express installer, select **Download Media > LocalDB**, then open the downloaded `SqlLocalDB.msi` and complete installation.
+- Open a new PowerShell window after installation. Internet access is required for the first package/tool restore.
+
+Visual Studio and a separate global EF tool installation are not required for this setup.
+
+### 2. Get the Project from the `develop` Branch
+
+Download and extract the [develop branch ZIP](https://github.com/htmleeyam/IskoRent/archive/refs/heads/develop.zip), or clone it if Git is installed:
+
+```powershell
+git clone --branch develop https://github.com/htmleeyam/IskoRent.git
+cd IskoRent
+```
+
+For a ZIP download, open PowerShell in the extracted folder containing `setup.ps1` and `IskoRent.csproj`.
+
+### 3. Run Setup and Choose Admin Credentials
+
+Stop any running copy of IskoRent, then run:
+
+```powershell
+.\setup.ps1
+```
+
+If Windows blocks execution of the downloaded script, run it with a policy override for this process only:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
+```
+
+The script checks prerequisites, restores dependencies and the pinned project-local EF tool, starts LocalDB, and prompts for initial Admin credentials if none are saved:
+
+- **Email:** press Enter to use `admin@iskorent.local`, or enter a separate Admin email that has not been used for a student account.
+- **Full name:** press Enter to use `Local Administrator`, or enter a name.
+- **Password:** choose your own password with at least eight characters, including uppercase, lowercase, and a number. There is no default password.
+
+It then applies the database migrations, prepares HTTPS, and starts the application. Approve the Windows development-certificate prompt if shown.
+
+### 4. Sign In and Evaluate
+
+Once the server starts, open [the login page](https://localhost:7247/Account/Login) and sign in with the Admin email and password configured during setup.
+
+Student accounts can be created through **Register**; the Admin can create Stall Personnel accounts. Each computer has its own database, so accounts and records from another developer's computer are not included.
+
+Press **Ctrl+C** in PowerShell to stop the server. For later sessions, run `.\setup.ps1` again and use the same login. Existing records and saved credentials are reused; rerunning setup does **not** reset an existing Admin's password. Admin credentials are stored in local .NET User Secrets, outside the repository.
+
+Optional setup commands:
+
+```powershell
+.\setup.ps1 -CheckOnly   # Check prerequisites without changing the database or settings
+.\setup.ps1 -SkipLaunch  # Complete setup without starting the server
+```
+
+For individual commands and troubleshooting, see [Manual Developer Setup](#manual-developer-setup).
+
 ## Project Overview
 
 The system is intended to support students, stall personnel, and administrators in managing equipment rental activities within the PUP Manila Lagoon.
@@ -66,7 +126,7 @@ The system is intended to support students, stall personnel, and administrators 
 - JavaScript
 - Git and GitHub
 
-## Requirements
+## Developer Requirements
 
 Before running the project, install:
 
@@ -76,41 +136,14 @@ Before running the project, install:
 4. Entity Framework Core CLI tools.
 5. Git.
 
-## Installation and Setup
+## Manual Developer Setup
 
-### Quick Windows Setup (Recommended for Grading)
-
-Install an up-to-date **.NET 10 SDK** (with .NET and ASP.NET Core runtimes **10.0.16 or later in the 10.0 series**) and **SQL Server Express LocalDB** once. Internet access is required for the first package/tool restore. Stop any running copy of IskoRent, open PowerShell in the project folder, and run:
-
-```powershell
-.\setup.ps1
-```
-
-The script checks prerequisites, restores dependencies and the pinned project-local EF tool, starts LocalDB, asks for initial Admin credentials if none are saved, applies existing migrations, prepares the HTTPS certificate, and starts the application. Approve the Windows development-certificate prompt if shown.
-
-Open **https://localhost:7247/Account/Login** and sign in with the configured Admin email and password. Student accounts can be created through **Register**; the Admin can create Stall Personnel accounts. Press **Ctrl+C** to stop the server.
-
-Admin credentials are stored in local .NET User Secrets, outside the repository. Keep the chosen password for subsequent runs: rerunning setup preserves existing records and does **not** reset an existing Admin's password. Use a separate Admin email from student accounts.
-
-If Windows blocks execution of the downloaded script, run it with a policy override for this process only:
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
-```
-
-Optional commands:
-
-```powershell
-.\setup.ps1 -CheckOnly   # Check prerequisites without changing the database or settings
-.\setup.ps1 -SkipLaunch  # Complete setup without starting the server
-```
-
-The manual setup steps below remain available for troubleshooting.
+For the guided grading flow, see [Setup for Grading](#setup-for-grading-windows). The individual commands below are available for development and troubleshooting.
 
 ### 1. Clone the Repository
 
 ```powershell
-git clone https://github.com/htmleeyam/IskoRent.git
+git clone --branch develop https://github.com/htmleeyam/IskoRent.git
 cd IskoRent
 ```
 
