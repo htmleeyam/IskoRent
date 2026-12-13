@@ -1,0 +1,248 @@
+﻿@model IskoRent.ViewModels.UserManagementViewModel
+
+@{
+    ViewData["Title"] = "User Management";
+
+    var temporaryPassword =
+        TempData["TemporaryPassword"] as string;
+
+    var newPersonnelEmail =
+        TempData["NewPersonnelEmail"] as string;
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>User Management</h2>
+            <p class="text-muted mb-0">
+                View and manage registered IskoRent accounts.
+            </p>
+        </div>
+
+        <a asp-controller="Admin"
+           asp-action="CreatePersonnel"
+           class="btn btn-primary">
+            + Create Personnel Account
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(temporaryPassword))
+    {
+        <div class="alert alert-warning mb-4">
+            <h5 class="alert-heading">
+                Personnel Account Created!
+            </h5>
+
+            <p class="mb-2">
+                Please securely provide these credentials
+                to the personnel member. This password
+                will only be displayed once.
+            </p>
+
+            <div class="mb-2">
+                <strong>Email Address:</strong>
+                @newPersonnelEmail
+            </div>
+
+            <div class="mb-2">
+                <strong>Temporary Password:</strong>
+            </div>
+
+            <div class="input-group mb-3">
+                <input type="text"
+                       id="temporaryPassword"
+                       class="form-control"
+                       value="@temporaryPassword"
+                       readonly />
+
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        onclick="copyTemporaryPassword()">
+                    Copy Password
+                </button>
+            </div>
+
+            <small class="text-muted">
+                The personnel member will be required
+                to change this password after logging in.
+            </small>
+        </div>
+    }
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <form asp-controller="Admin"
+                  asp-action="Users"
+                  method="get">
+
+                <div class="row g-2">
+                    <div class="col-md-9">
+                        <input type="text"
+                               name="searchTerm"
+                               value="@Model.SearchTerm"
+                               class="form-control"
+                               placeholder="Search by name or email..." />
+                    </div>
+
+                    <div class="col-md-3 d-flex gap-2">
+                        <button type="submit"
+                                class="btn btn-primary flex-grow-1">
+                            Search
+                        </button>
+
+                        <a asp-controller="Admin"
+                           asp-action="Users"
+                           class="btn btn-outline-secondary">
+                            Clear
+                        </a>
+                    </div>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between mb-3">
+                <h5 class="mb-0">Registered Users</h5>
+
+                <span class="text-muted">
+                    Total: @Model.Users.Count
+                </span>
+            </div>
+
+            @if (Model.Users.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Full Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Assigned Stall</th>
+                                <th>Status</th>
+                                <th>Date Created</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var user in Model.Users)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">
+                                        @user.FullName
+                                    </td>
+
+                                    <td>
+                                        @user.Email
+                                    </td>
+
+                                    <td>
+                                        @if (user.Role == "Admin")
+                                        {
+                                            <span class="badge bg-danger">
+                                                Admin
+                                            </span>
+                                        }
+                                        else if (user.Role == "StallPersonnel")
+                                        {
+                                            <span class="badge bg-primary">
+                                                Stall Personnel
+                                            </span>
+                                        }
+                                        else if (user.Role == "Student")
+                                        {
+                                            <span class="badge bg-info text-dark">
+                                                Student
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                @user.Role
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @(user.StallName ?? "—")
+                                    </td>
+
+                                    <td>
+                                        @if (user.IsActive)
+                                        {
+                                            <span class="badge bg-success">
+                                                Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Inactive
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @user.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <h5>No users found.</h5>
+
+                    <p class="text-muted mb-0">
+                        Try another search term or create a personnel account.
+                    </p>
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        function copyTemporaryPassword() {
+            const passwordInput =
+                document.getElementById("temporaryPassword");
+
+            navigator.clipboard.writeText(passwordInput.value)
+                .then(() => {
+                    alert("Temporary password copied.");
+                })
+                .catch(() => {
+                    passwordInput.select();
+                    document.execCommand("copy");
+                    alert("Temporary password copied.");
+                });
+        }
+    </script>
+}

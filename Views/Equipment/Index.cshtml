@@ -1,0 +1,275 @@
+@model IskoRent.ViewModels.EquipmentManagementViewModel
+
+@{
+    ViewData["Title"] = "Equipment Management";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Equipment Management</h2>
+            @if (Model.IsAdmin)
+            {
+                <p class="text-muted mb-0">
+                    Manage equipment inventory and real-time availability across all stalls.
+                </p>
+            }
+            else if (Model.HasAssignedStall)
+            {
+                <p class="text-muted mb-0">
+                    Manage equipment inventory for <strong>@Model.AssignedStallName</strong>.
+                </p>
+            }
+            else
+            {
+                <p class="text-muted mb-0">
+                    Manage your stall's equipment inventory.
+                </p>
+            }
+        </div>
+
+        @if (Model.HasAssignedStall)
+        {
+            <a asp-controller="Equipment"
+               asp-action="Create"
+               class="btn btn-primary">
+                + Add Equipment
+            </a>
+        }
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["SuccessMessage"]
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["ErrorMessage"]
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    @if (!Model.HasAssignedStall)
+    {
+        <div class="alert alert-warning">
+            Your Stall Personnel account is not currently assigned to a stall.
+            Please contact an administrator to assign your stall before managing equipment.
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <form asp-controller="Equipment"
+                      asp-action="Index"
+                      method="get">
+
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label small text-muted mb-1">Search</label>
+                            <input type="text"
+                                   name="searchTerm"
+                                   value="@Model.SearchTerm"
+                                   class="form-control"
+                                   placeholder="Search equipment, category, or stall..." />
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted mb-1">Category</label>
+                            <select name="categoryId" class="form-select">
+                                <option value="">All Categories</option>
+                                @foreach (var category in Model.Categories)
+                                {
+                                    <option value="@category.CategoryId"
+                                            selected="@(Model.CategoryId == category.CategoryId)">
+                                        @category.CategoryName
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        @if (Model.IsAdmin)
+                        {
+                            <div class="col-md-3">
+                                <label class="form-label small text-muted mb-1">Stall</label>
+                                <select name="stallId" class="form-select">
+                                    <option value="">All Stalls</option>
+                                    @foreach (var stall in Model.Stalls)
+                                    {
+                                        <option value="@stall.StallId"
+                                                selected="@(Model.StallId == stall.StallId)">
+                                            @stall.StallName
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                        }
+
+                        <div class="col-md-2">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       name="showInactive"
+                                       value="true"
+                                       id="showInactiveCheck"
+                                       checked="@Model.ShowInactive" />
+                                <label class="form-check-label" for="showInactiveCheck">
+                                    Show Inactive
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-12 d-flex justify-content-end gap-2 mt-2">
+                            <a asp-controller="Equipment"
+                               asp-action="Index"
+                               class="btn btn-outline-secondary">
+                                Clear
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                Filter
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-3">
+                    <h5 class="mb-0">Equipment List</h5>
+                    <span class="text-muted">Total: @Model.Items.Count</span>
+                </div>
+
+                @if (Model.Items.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Equipment</th>
+                                    <th>Category</th>
+                                    <th>Stall</th>
+                                    <th>Quantity (Avail / Total)</th>
+                                    <th>Condition</th>
+                                    <th>Availability</th>
+                                    <th>Record Status</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Items)
+                                {
+                                    <tr class="@(item.IsActive ? "" : "table-light text-muted")">
+                                        <td>
+                                            <div class="fw-semibold">@item.EquipmentName</div>
+                                            @if (!string.IsNullOrWhiteSpace(item.Description))
+                                            {
+                                                <small class="text-muted">
+                                                    @(item.Description.Length > 60
+                                                        ? item.Description.Substring(0, 60) + "..."
+                                                        : item.Description)
+                                                </small>
+                                            }
+                                        </td>
+
+                                        <td>@item.CategoryName</td>
+
+                                        <td>@item.StallName</td>
+
+                                        <td>
+                                            <span class="fw-semibold">@item.AvailableQuantity</span>
+                                            <span class="text-muted">/ @item.TotalQuantity</span>
+                                        </td>
+
+                                        <td>@item.ConditionStatus</td>
+
+                                        <td>
+                                            <span class="badge @item.AvailabilityBadgeClass">
+                                                @item.AvailabilityLabel
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            @if (item.IsActive)
+                                            {
+                                                <span class="badge bg-success">Active</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">Inactive</span>
+                                            }
+                                        </td>
+
+                                        <td class="text-center">
+                                            <div class="d-flex justify-content-center gap-2">
+                                                <a asp-controller="Equipment"
+                                                   asp-action="Details"
+                                                   asp-route-id="@item.EquipmentId"
+                                                   class="btn btn-sm btn-outline-secondary">
+                                                    Details
+                                                </a>
+
+                                                <a asp-controller="Equipment"
+                                                   asp-action="Edit"
+                                                   asp-route-id="@item.EquipmentId"
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    Edit
+                                                </a>
+
+                                                @if (item.IsActive)
+                                                {
+                                                    <a asp-controller="Equipment"
+                                                       asp-action="Delete"
+                                                       asp-route-id="@item.EquipmentId"
+                                                       class="btn btn-sm btn-outline-danger">
+                                                        Delete
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    <form asp-controller="Equipment"
+                                                          asp-action="Restore"
+                                                          asp-route-id="@item.EquipmentId"
+                                                          method="post"
+                                                          class="d-inline">
+                                                        @Html.AntiForgeryToken()
+                                                        <button type="submit"
+                                                                class="btn btn-sm btn-outline-success">
+                                                            Restore
+                                                        </button>
+                                                    </form>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <h5>No equipment found.</h5>
+                        <p class="text-muted mb-0">
+                            Try adjusting your filters or add a new equipment item.
+                        </p>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>

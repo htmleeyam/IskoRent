@@ -1,0 +1,121 @@
+﻿@model IEnumerable<IskoRent.Models.Stall>
+
+@{
+    ViewData["Title"] = "Manage Stalls";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Manage Stalls</h2>
+            <p class="text-muted mb-0">
+                View and manage registered PUP Lagoon stalls.
+            </p>
+        </div>
+
+        <a asp-controller="Admin"
+           asp-action="CreateStall"
+           class="btn btn-primary">
+            + Add New Stall
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["SuccessMessage"]
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Stall Name</th>
+                                <th>Location</th>
+                                <th>Contact Number</th>
+                                <th>Status</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var stall in Model)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">
+                                        @stall.StallName
+                                    </td>
+
+                                    <td>
+                                        @(stall.LocationDescription ?? "Not specified")
+                                    </td>
+
+                                    <td>
+                                        @(stall.ContactNumber ?? "Not specified")
+                                    </td>
+
+                                    <td>
+                                        @if (stall.IsActive)
+                                        {
+                                            <span class="badge bg-success">
+                                                Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Inactive
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td class="text-center">
+                                        <div class="d-flex justify-content-center gap-2">
+                                            <a asp-controller="Admin"
+                                               asp-action="EditStall"
+                                               asp-route-id="@stall.StallId"
+                                               class="btn btn-sm btn-outline-primary">
+                                                Edit
+                                            </a>
+
+                                            <form asp-controller="Admin"
+                                                  asp-action="ToggleStallStatus"
+                                                  asp-route-id="@stall.StallId"
+                                                  method="post">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <button type="submit"
+                                                        class="btn btn-sm @(stall.IsActive ? "btn-outline-danger" : "btn-outline-success")">
+                                                    @(stall.IsActive ? "Deactivate" : "Activate")
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <h5>No stalls registered yet.</h5>
+                    <p class="text-muted">
+                        Add your first stall to get started.
+                    </p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
