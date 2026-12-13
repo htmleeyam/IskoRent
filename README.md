@@ -15,16 +15,16 @@ The system is being developed as an academic project using ASP.NET Core MVC and 
 
 Visual Studio and a separate global EF tool installation are not required for this setup.
 
-### 2. Get the Project from the `develop` Branch
+### 2. Clone the Project
 
-Download and extract the [develop branch ZIP](https://github.com/htmleeyam/IskoRent/archive/refs/heads/develop.zip), or clone it if Git is installed:
+With Git installed, open PowerShell and run:
 
 ```powershell
-git clone --branch develop https://github.com/htmleeyam/IskoRent.git
+git clone https://github.com/htmleeyam/IskoRent.git
 cd IskoRent
 ```
 
-For a ZIP download, open PowerShell in the extracted folder containing `setup.ps1` and `IskoRent.csproj`.
+Keep PowerShell open in this project folder for the next step.
 
 ### 3. Run Setup and Choose Admin Credentials
 
@@ -143,7 +143,7 @@ For the guided grading flow, see [Setup for Grading](#setup-for-grading-windows)
 ### 1. Clone the Repository
 
 ```powershell
-git clone --branch develop https://github.com/htmleeyam/IskoRent.git
+git clone https://github.com/htmleeyam/IskoRent.git
 cd IskoRent
 ```
 
