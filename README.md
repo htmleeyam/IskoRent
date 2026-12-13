@@ -71,12 +71,41 @@ The system is intended to support students, stall personnel, and administrators 
 Before running the project, install:
 
 1. Visual Studio 2022 or a compatible .NET development environment.
-2. .NET 10 SDK.
+2. An up-to-date .NET 10 SDK with .NET and ASP.NET Core runtimes 10.0.16 or later in the 10.0 series.
 3. SQL Server LocalDB.
 4. Entity Framework Core CLI tools.
 5. Git.
 
 ## Installation and Setup
+
+### Quick Windows Setup (Recommended for Grading)
+
+Install an up-to-date **.NET 10 SDK** (with .NET and ASP.NET Core runtimes **10.0.16 or later in the 10.0 series**) and **SQL Server Express LocalDB** once. Internet access is required for the first package/tool restore. Stop any running copy of IskoRent, open PowerShell in the project folder, and run:
+
+```powershell
+.\setup.ps1
+```
+
+The script checks prerequisites, restores dependencies and the pinned project-local EF tool, starts LocalDB, asks for initial Admin credentials if none are saved, applies existing migrations, prepares the HTTPS certificate, and starts the application. Approve the Windows development-certificate prompt if shown.
+
+Open **https://localhost:7247/Account/Login** and sign in with the configured Admin email and password. Student accounts can be created through **Register**; the Admin can create Stall Personnel accounts. Press **Ctrl+C** to stop the server.
+
+Admin credentials are stored in local .NET User Secrets, outside the repository. Keep the chosen password for subsequent runs: rerunning setup preserves existing records and does **not** reset an existing Admin's password. Use a separate Admin email from student accounts.
+
+If Windows blocks execution of the downloaded script, run it with a policy override for this process only:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
+```
+
+Optional commands:
+
+```powershell
+.\setup.ps1 -CheckOnly   # Check prerequisites without changing the database or settings
+.\setup.ps1 -SkipLaunch  # Complete setup without starting the server
+```
+
+The manual setup steps below remain available for troubleshooting.
 
 ### 1. Clone the Repository
 
@@ -136,7 +165,7 @@ If you use a different SQL Server instance, update the `DefaultConnection` conne
 If the Entity Framework Core CLI is not yet installed:
 
 ```powershell
-dotnet tool install --global dotnet-ef --version 10.0.0
+dotnet tool install --global dotnet-ef --version 10.0.16
 ```
 
 If it is already installed, verify its version:
